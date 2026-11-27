@@ -71,14 +71,32 @@ function buildSubaccountSidebarSvgCSS(mainCss) {
     menuRules.push(`${selector}::after, ${selector}:hover::after, ${selector}:is(.active, .exact-active)::after {
   content: "" !important;
   display: flex !important;
-  background-color: transparent !important;
+  background-color: var(--sidebar-menu-icon-color, #ffffff) !important;
+  background-image: none !important;
   background-repeat: no-repeat !important;
   background-position: center center !important;
   background-size: 20px 20px !important;
+  -webkit-mask-repeat: no-repeat !important;
+  mask-repeat: no-repeat !important;
+  -webkit-mask-position: center center !important;
+  mask-position: center center !important;
+  -webkit-mask-size: 20px 20px !important;
+  mask-size: 20px 20px !important;
 }`);
-    menuRules.push(`${selector}::after { background-image: var(${variableNames[0]}) !important; }`);
-    menuRules.push(`${selector}:hover::after { background-image: var(${variableNames[1]}) !important; }`);
-    menuRules.push(`${selector}:is(.active, .exact-active)::after { background-image: var(${variableNames[2]}) !important; }`);
+    menuRules.push(`${selector}::after {
+  -webkit-mask-image: var(${variableNames[0]}) !important;
+  mask-image: var(${variableNames[0]}) !important;
+}`);
+    menuRules.push(`${selector}:hover::after {
+  background-color: var(--sidebar-menu-icon-hover-color, var(--sidebar-menu-icon-color, #ffffff)) !important;
+  -webkit-mask-image: var(${variableNames[1]}) !important;
+  mask-image: var(${variableNames[1]}) !important;
+}`);
+    menuRules.push(`${selector}:is(.active, .exact-active)::after {
+  background-color: var(--sidebar-menu-icon-active-color, var(--sidebar-menu-icon-color, #ffffff)) !important;
+  -webkit-mask-image: var(${variableNames[2]}) !important;
+  mask-image: var(${variableNames[2]}) !important;
+}`);
   }
 
   if (!cssVars.length) return "";
