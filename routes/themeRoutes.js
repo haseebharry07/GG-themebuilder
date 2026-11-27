@@ -71,6 +71,7 @@ function buildSubaccountSidebarSvgCSS(mainCss) {
     menuRules.push(`${selector}::after, ${selector}:hover::after, ${selector}:is(.active, .exact-active)::after {
   content: "" !important;
   display: flex !important;
+  background-color: transparent !important;
   background-repeat: no-repeat !important;
   background-position: center center !important;
   background-size: 20px 20px !important;
@@ -954,7 +955,7 @@ router.get("/combined", async (req, res) => {
     if (!theme) return res.status(403).json({ message: "User Not Found Or Invalid ID" });
 
     // ── 2. ETag check ─────────────────────────────────────────────────────────
-    const etag = `"combined-${agencyId}-${theme.updatedAt?.getTime?.() || Date.now()}"`;
+    const etag = `"combined-${agencyId}-${theme.updatedAt?.getTime?.() || Date.now()}-sidebar-svg-v1"`;
     res.setHeader("ETag", etag);
     res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
 
