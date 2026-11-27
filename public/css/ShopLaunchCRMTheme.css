@@ -1,0 +1,385 @@
+/* Typography */
+body, .hl_wrapper, .hl_header, #sidebar-v2,
+.n-button, input, select, textarea, button {
+  font-family: 'Outfit', sans-serif !important;
+}
+body, .hl_wrapper { font-size: 18px !important; color: #1f2937; }
+
+/* Secondary / muted text (inactive tabs, helper text, timestamps) */
+#app [class*="text-gray-"]:not(#sidebar-v2 *),
+#app .text-muted, #app .text-secondary,
+#app .nav-link:not(.active), #app .n-tabs .n-tabs-tab:not(.n-tabs-tab--active),
+#app .n-tab-pane, .hl_header [class*="text-gray-"] {
+  color: #292929 !important;
+}
+
+
+/* Left sidebar — scoped to the sidebar's unique id ONLY. Class names like
+   "sidebar-v2-location" also appear on a wrapper around the whole page, so
+   class-based selectors here would restyle everything. */
+#sidebar-v2 {
+  background: #000000 !important;
+}
+#sidebar-v2 a, #sidebar-v2 span {
+  color: #ffffff !important;
+}
+#sidebar-v2 .active, #sidebar-v2 a.active span {
+  color: #e8fd24 !important;
+}
+aside#sidebar-v2#sidebar-v2 a[id^="sb_"]:is(.active, .exact-active),
+aside#sidebar-v2#sidebar-v2 a[id^="sb_"]:is(.active, .exact-active):hover {
+  background: #000000 !important;
+}
+aside#sidebar-v2#sidebar-v2 a[id^="sb_"]:hover,
+aside#sidebar-v2#sidebar-v2 a[id^="sb_"]:is(.active, .exact-active):hover {
+  background: #e8fd24 !important;
+}
+aside#sidebar-v2#sidebar-v2 a[id^="sb_"]:hover,
+aside#sidebar-v2#sidebar-v2 a[id^="sb_"]:hover span,
+aside#sidebar-v2#sidebar-v2 a[id^="sb_"]:hover svg,
+aside#sidebar-v2#sidebar-v2 a[id^="sb_"]:hover i {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+#sidebar-v2 a svg, #sidebar-v2 a i {
+  color: #ffffff !important;
+}
+#sidebar-v2 a.active svg, #sidebar-v2 a.active i {
+  color: #e8fd24 !important;
+}
+#sidebar-v2 a svg [stroke]:not([stroke="none"]), #sidebar-v2 a svg[stroke]:not([stroke="none"]) {
+  stroke: currentColor !important;
+}
+#sidebar-v2 a svg [fill]:not([fill="none"]), #sidebar-v2 a svg[fill]:not([fill="none"]) {
+  fill: currentColor !important;
+}
+#sidebar-v2 a svg * { color: inherit !important; }
+
+/* Top bar */
+.hl_header {
+  background: #ffffff !important;
+}
+
+/* Page + cards */
+.hl_wrapper, .hl_wrapper--inner {
+  background: #f5f6f8 !important;
+}
+.card, .hl_card, .n-card {
+  background: #ffffff !important;
+  border-radius: 10px !important;
+}
+
+/* Buttons + links */
+.n-button--primary-type, .btn-primary, button[type="submit"].n-button {
+  background: #e8fd24 !important;
+  border-color: #e8fd24 !important;
+  border-radius: 10px !important;
+}
+a:not(#sidebar-v2 a) {
+  color: #e8fd24;
+}
+
+/* Inputs */
+input.n-input__input-el, .n-input, .form-control, select, textarea {
+  border-radius: 10px !important;
+}
+
+/* ── Login screen ── */
+body.hl_login, .hl_login {
+  background: #000000 !important;
+}
+/* Top banner strip — blend it into the page background */
+.hl_login--header, .hl_login header {
+  background: #000000 !important;
+  box-shadow: none !important;
+  border-bottom: none !important;
+}
+.hl_login, .hl_login input, .hl_login button, .hl_login .n-button,
+.hl_login--body .card, .hl_login--body .card * {
+  font-family: 'Outfit', sans-serif !important;
+}
+.hl_login--body .card, .hl_login .card {
+  background: #000000 !important;
+  border-radius: 15px !important;
+}
+.hl_login--body .heading2, .hl_login--body .login-card-heading h2, .hl_login .card-body h2 {
+  color: #ffffff !important;
+}
+.hl_login--body .card label, .hl_login--body .card .paragraph {
+  color: #ffffff !important;
+}
+.hl_login--body .card input, .hl_login .card input {
+  border-radius: 15px !important;
+}
+.hl_login--header img, .hl_login .logo img {
+  content: url('https://support.shoplaunch.io/api/storage/objects/uploads/f9fc7a6f-02b0-4d1a-a89a-d6606fd09313');
+  max-height: 60px !important;
+  max-width: 220px !important;
+  width: auto !important;
+  height: auto !important;
+  object-fit: contain;
+}
+/* Replace the default heading text */
+.hl_login--body .login-card-heading h2.heading2, .hl_login--body .card h2.heading2 {
+  font-size: 0 !important;
+  line-height: 0 !important;
+}
+.hl_login--body .login-card-heading h2.heading2::before, .hl_login--body .card h2.heading2::before {
+  content: 'Welcome to Launch OS';
+  display: block;
+  font-size: 26px;
+  line-height: 1.3;
+  font-weight: 700;
+  text-align: center;
+  color: #ffffff;
+}
+/* Sub message rendered directly under the heading */
+.hl_login--body .login-card-heading h2.heading2::after, .hl_login--body .card h2.heading2::after {
+  content: 'Sign in below';
+  display: block;
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 400;
+  text-align: center;
+  color: #ffffff;
+}
+.hl_login {
+  --login-button-bg: #e8fd24;
+  --login-button-background-color: #e8fd24;
+  --login-button-hover-bg: #e8fd24;
+  --login-button-background-hover-color: #e8fd24;
+  --login-button-color: #000000;
+  --login-button-text-color: #000000;
+  --login-heading-color: #ffffff;
+}
+.hl_login .n-button--primary-type, .hl_login button[type="submit"], .hl_login--body .btn-primary,
+.hl_login--body .card button[type="submit"]:not(#wl_google_login_button) {
+  background: #e8fd24 !important;
+  border-color: #e8fd24 !important;
+  color: #000000 !important;
+  border-radius: 15px !important;
+}
+.hl_login--body .card button#wl_google_login_button {
+  border-radius: 15px !important;
+}
+
+/* Ask AI composer: preserve native editor sizing and text layers. */
+#askai-composer-textarea .hr-input__textarea-el,
+#askai-composer-textarea .hr-input__textarea-mirror,
+#askai-composer-textarea .hr-input__placeholder {
+  font-family: inherit !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  line-height: var(--n-line-height-textarea, 1.6) !important;
+  letter-spacing: normal !important;
+}
+#askai-composer-textarea .hr-input__textarea-el {
+  border-radius: 0 !important;
+}
+/* Ask AI has a separate display mirror OUTSIDE the autosizing input.
+   Only that layer paints text; the textarea retains caret/selection/input. */
+.askai-composer-textarea__field:has(> .askai-composer-textarea__mirror) #askai-composer-textarea .hr-input__textarea-el {
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  caret-color: var(--n-caret-color, #344054) !important;
+}
+#askai-composer-textarea .hr-input__textarea-mirror {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+#askai-composer-textarea .hr-input__placeholder {
+  color: var(--n-placeholder-color, #667085) !important;
+  -webkit-text-fill-color: var(--n-placeholder-color, #667085) !important;
+}
+
+aside#sidebar-v2 .hl_collapse-button {
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  width: 22px !important; height: 22px !important; border-radius: 50% !important;
+  background: #1f5fd6 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+aside#sidebar-v2 .hl_collapse-button::before {
+  content: "‹" !important; font: 24px/1 Arial, sans-serif !important;
+  color: inherit !important; -webkit-text-fill-color: inherit !important;
+}
+aside#sidebar-v2 .hl_collapse-button.fa-chevron-circle-right::before { content: "›" !important; }
+aside#sidebar-v2 #location-switcher-sidbar-v2 { background: #000000 !important; }
+
+aside#sidebar-v2 #location-switcher-sidbar-v2, aside#sidebar-v2 #location-switcher-sidbar-v2 span, aside#sidebar-v2 #location-switcher-sidbar-v2 i, aside#sidebar-v2 #location-switcher-sidbar-v2 svg { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+aside#sidebar-v2 #location-switcher-sidbar-v2 svg [stroke]:not([stroke="none"]) { stroke: #ffffff !important; }
+aside#sidebar-v2 #location-switcher-sidbar-v2 svg[fill]:not([fill="none"]), aside#sidebar-v2 #location-switcher-sidbar-v2 svg [fill]:not([fill="none"]) { fill: #ffffff !important; }
+aside#sidebar-v2 #location-switcher-sidbar-v2 img { filter: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cfilter%20id%3D%22t%22%20color-interpolation-filters%3D%22sRGB%22%3E%3CfeColorMatrix%20type%3D%22matrix%22%20values%3D%220%200%200%200%201%200%200%200%200%201%200%200%200%200%201%200%200%200%201%200%22%2F%3E%3C%2Ffilter%3E%3C%2Fsvg%3E#t") !important; }
+aside#sidebar-v2 #location-switcher-sidbar-v2 .search-shortcut { background: transparent !important; }
+aside#sidebar-v2 #globalSearchOpener { background: #303030 !important; }
+
+aside#sidebar-v2 #globalSearchOpener, aside#sidebar-v2 #globalSearchOpener span, aside#sidebar-v2 #globalSearchOpener i, aside#sidebar-v2 #globalSearchOpener svg { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+aside#sidebar-v2 #globalSearchOpener svg [stroke]:not([stroke="none"]) { stroke: #ffffff !important; }
+aside#sidebar-v2 #globalSearchOpener svg[fill]:not([fill="none"]), aside#sidebar-v2 #globalSearchOpener svg [fill]:not([fill="none"]) { fill: #ffffff !important; }
+aside#sidebar-v2 #globalSearchOpener img { filter: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cfilter%20id%3D%22t%22%20color-interpolation-filters%3D%22sRGB%22%3E%3CfeColorMatrix%20type%3D%22matrix%22%20values%3D%220%200%200%200%201%200%200%200%200%201%200%200%200%200%201%200%200%200%201%200%22%2F%3E%3C%2Ffilter%3E%3C%2Fsvg%3E#t") !important; }
+aside#sidebar-v2 #globalSearchOpener .search-shortcut { background: transparent !important; }
+aside#sidebar-v2 #quickActions { background: #303030 !important; }
+
+aside#sidebar-v2 #quickActions, aside#sidebar-v2 #quickActions span, aside#sidebar-v2 #quickActions i, aside#sidebar-v2 #quickActions svg { color: #1f5fd6 !important; -webkit-text-fill-color: #1f5fd6 !important; }
+aside#sidebar-v2 #quickActions svg [stroke]:not([stroke="none"]) { stroke: #1f5fd6 !important; }
+aside#sidebar-v2 #quickActions svg[fill]:not([fill="none"]), aside#sidebar-v2 #quickActions svg [fill]:not([fill="none"]) { fill: #1f5fd6 !important; }
+aside#sidebar-v2 #quickActions img { filter: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cfilter%20id%3D%22t%22%20color-interpolation-filters%3D%22sRGB%22%3E%3CfeColorMatrix%20type%3D%22matrix%22%20values%3D%220%200%200%200%200.12156862745098039%200%200%200%200%200.37254901960784315%200%200%200%200%200.8392156862745098%200%200%200%201%200%22%2F%3E%3C%2Ffilter%3E%3C%2Fsvg%3E#t") !important; }
+aside#sidebar-v2 #quickActions .search-shortcut { background: transparent !important; }
+
+aside#sidebar-v2#sidebar-v2 .hl_location-switcher-popover { background: #ffffff !important; }
+aside#sidebar-v2#sidebar-v2 .hl_location-switcher-popover,
+aside#sidebar-v2#sidebar-v2 .hl_location-switcher-popover * {
+  color: #1f2937 !important;
+  -webkit-text-fill-color: #1f2937 !important;
+}
+aside#sidebar-v2#sidebar-v2 .hl_location-switcher-popover input {
+  background: #ffffff !important; caret-color: #1f2937 !important;
+}
+aside#sidebar-v2#sidebar-v2 .hl_location-switcher-popover input::placeholder {
+  color: #6b7280 !important; -webkit-text-fill-color: #6b7280 !important; opacity: 1 !important;
+}
+aside#sidebar-v2#sidebar-v2 .hl_location-switcher-popover svg [stroke]:not([stroke="none"]) { stroke: #1f2937 !important; }
+aside#sidebar-v2#sidebar-v2 .hl_location-switcher-popover svg[fill]:not([fill="none"]), aside#sidebar-v2#sidebar-v2 .hl_location-switcher-popover svg [fill]:not([fill="none"]) { fill: #1f2937 !important; }
+aside#sidebar-v2#sidebar-v2 .hl_location-switcher-popover img { filter: none !important; }
+
+#sidebar-v2 a svg, #sidebar-v2 a i { color: #ffffff !important; }
+#sidebar-v2 a.active svg, #sidebar-v2 a.active i { color: #e8fd24 !important; }
+#sidebar-v2 a svg * { color: inherit !important; }
+#sidebar-v2 a svg [stroke]:not([stroke="none"]), #sidebar-v2 a svg[stroke]:not([stroke="none"]) { stroke: currentColor !important; }
+#sidebar-v2 a svg [fill]:not([fill="none"]), #sidebar-v2 a svg[fill]:not([fill="none"]) { fill: currentColor !important; }
+aside#sidebar-v2#sidebar-v2 a[id^="sb_"]:is(.active, .exact-active), aside#sidebar-v2#sidebar-v2 a[id^="sb_"]:is(.active, .exact-active):hover { background: #000000 !important; }
+aside#sidebar-v2#sidebar-v2 a[id^="sb_"]:hover, aside#sidebar-v2#sidebar-v2 a[id^="sb_"]:is(.active, .exact-active):hover { background: #e8fd24 !important; }
+aside#sidebar-v2#sidebar-v2 a[id^="sb_"]:hover, aside#sidebar-v2#sidebar-v2 a[id^="sb_"]:hover span { color: #000000 !important; -webkit-text-fill-color: #000000 !important; }
+aside#sidebar-v2#sidebar-v2 a[id^="sb_"] > img { filter: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cfilter%20id%3D%22t%22%20color-interpolation-filters%3D%22sRGB%22%3E%3CfeColorMatrix%20type%3D%22matrix%22%20values%3D%220%200%200%200%201%200%200%200%200%201%200%200%200%200%201%200%200%200%201%200%22%2F%3E%3C%2Ffilter%3E%3C%2Fsvg%3E#t") !important; }
+aside#sidebar-v2#sidebar-v2 a[id^="sb_"]:is(.active, .exact-active) > img { filter: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cfilter%20id%3D%22t%22%20color-interpolation-filters%3D%22sRGB%22%3E%3CfeColorMatrix%20type%3D%22matrix%22%20values%3D%220%200%200%200%200.9098039215686274%200%200%200%200%200.9921568627450981%200%200%200%200%200.1411764705882353%200%200%200%201%200%22%2F%3E%3C%2Ffilter%3E%3C%2Fsvg%3E#t") !important; }
+
+aside#sidebar-v2#sidebar-v2 a[id^="sb_"]:hover svg,
+aside#sidebar-v2#sidebar-v2 a[id^="sb_"]:hover i { color: #000000 !important; }
+aside#sidebar-v2#sidebar-v2 a[id^="sb_"]:hover > img,
+aside#sidebar-v2#sidebar-v2 a[id^="sb_"]:is(.active, .exact-active):hover > img,
+aside#sidebar-v2#sidebar-v2 a[id^="sb_"]:hover .ask-ai-sparkle-icon { filter: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cfilter%20id%3D%22t%22%20color-interpolation-filters%3D%22sRGB%22%3E%3CfeColorMatrix%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%201%200%22%2F%3E%3C%2Ffilter%3E%3C%2Fsvg%3E#t") !important; }
+
+
+/* Server-added: platform gray-text classes. Guarded by the sidebar's id
+   (unique element) instead of its classes, because layout flag classes
+   containing "sidebar-v2" can appear on top-level wrappers and would
+   otherwise disable these rules for the whole page. */
+body .hr-ellipsis:not(#sidebar-v2 *),
+body [class*="hr-ellipsis"]:not(#sidebar-v2 *) {
+  color: #292929 !important;
+}
+/* Contact list name column (identified via user's DevTools). The link uses
+   an inline "color: inherit", so force the color on both wrapper and link. */
+body .contact-name-wrapper, body .contact-name-wrapper .contact-name-link,
+body .contact-name-link {
+  color: #292929 !important;
+}
+/* Sub-account (location) switcher dropdown — name + address lines. Guarded
+   so the copy inside the dark sidebar keeps its light sidebar color. */
+body .hl_switcher-loc-name:not(#sidebar-v2 *),
+body .hl_switcher-loc-city:not(#sidebar-v2 *),
+body [class*="hl_switcher-loc"]:not(#sidebar-v2 *) {
+  color: #292929 !important;
+}
+
+.sidebar-v2-agency a:not(#sidebar-v2 *), .sidebar-v2-location a:not(#sidebar-v2 *),
+.sidebar-v2-agency span:not(#sidebar-v2 *), .sidebar-v2-location span:not(#sidebar-v2 *) {
+  color: inherit !important;
+}
+/* Reset ICON-ONLY non-submit buttons in the login card (e.g. the
+   show-password eye) that stale pasted copies of this stylesheet painted
+   like the primary button. Restricted to buttons containing an svg/img:
+   text action buttons like the 2FA "Send Security Code" (type="button")
+   must NOT match, or this rule out-ranks the orange catch-all below. */
+.hl_login--body .card button:not([type="submit"]):not(#wl_google_login_button):not(.n-button):is(:has(svg), :has(img)) {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: inherit !important;
+}
+
+/* Server-added: 2FA "Send Security Code" screen */
+body.hl_login, .hl_login, .hl_login--body {
+  background: #000000 !important;
+  min-height: 100vh !important;
+}
+.hl_login--body .card button.n-button:not(#wl_google_login_button):not(.n-button--icon),
+.hl_login--body .card .n-button:not(#wl_google_login_button):not(.n-button--icon) {
+  background: #e8fd24 !important;
+  border-color: #e8fd24 !important;
+  color: #000000 !important;
+  border-radius: 15px !important;
+}
+.hl_login--body .card .n-button:not(#wl_google_login_button) .n-button__content,
+.hl_login--body .card .n-button:not(#wl_google_login_button) span {
+  color: #000000 !important;
+}
+/* Catch-all for text action buttons on the login/2FA screens that carry no
+   recognizable class (e.g. "Send Security Code"). Icon-only buttons (the
+   show-password eye) and image buttons are excluded via :has(). */
+.hl_login--body button:not(#wl_google_login_button):not(.n-button--icon):not(:has(svg)):not(:has(img)) {
+  background: #e8fd24 !important;
+  border-color: #e8fd24 !important;
+  color: #000000 !important;
+  border-radius: 15px !important;
+  padding: 10px 22px !important;
+  font-weight: 600 !important;
+}
+/* Kept as a standalone rule: if it shared a rule with :has() selectors, a
+   browser lacking :has() support would drop the entire group. */
+.hl_login--body .card-body .mt-4.justify-center {
+  background: #e8fd24 !important;
+  border-color: #e8fd24 !important;
+  color: #000000 !important;
+  border-radius: 15px !important;
+  padding: 10px 22px !important;
+  font-weight: 600 !important;
+}
+.hl_login--body button:not(#wl_google_login_button):not(:has(svg)):not(:has(img)) span {
+  color: #000000 !important;
+  opacity: 1 !important;
+}
+.hl_login--body .card-body .mt-4.justify-center * {
+  color: #000000 !important;
+  opacity: 1 !important;
+}
+.hl_login--body .card-body .mt-4.justify-center {
+  cursor: pointer !important;
+  text-align: center !important;
+}
+/* 2FA screen: the masked email/phone values next to the "Send code to"
+   choices render grey on the dark card — make them white. */
+.hl_login--body .card-body p.ml-2,
+.hl_login--body .card-body label.ml-2 {
+  color: #ffffff !important;
+  opacity: 1 !important;
+}
+/* Resend-code line ("click here to resend") — the platform colors it like a
+   link, which is unreadable on the dark login background. */
+.hl_login--body .card a, .hl_login--body .card p a,
+.hl_login--body .card .paragraph a, .hl_login--body .card .text-center {
+  color: #ffffff !important;
+}
+
+.hl_login--body .card button#wl_google_login_button,
+.hl_login--body .card button#wl_google_login_button * {
+  color: #ffffff !important;
+  opacity: 1 !important;
+}
+/* Security-code entry boxes (and any other login inputs): the fields are
+   white, so typed text must always be dark or it disappears. */
+.hl_login--body input,
+.hl_login--body .card input {
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+  caret-color: #111827 !important;
+  opacity: 1 !important;
+}
+/* First login page: field labels ("Email", "Password") and the agreement /
+   footer copy render near-invisible dark-on-dark. */
+.hl_login--body label,
+.hl_login--body .card p,
+.hl_login--body .card-body p {
+  color: #ffffff !important;
+  opacity: 1 !important;
+}

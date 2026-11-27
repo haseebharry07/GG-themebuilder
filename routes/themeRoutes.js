@@ -25,6 +25,64 @@ const _remoteJsCache = new Map(); // url → { content, fetchedAt }
 const REMOTE_JS_TTL = 5 * 60 * 1000; // 10 minutes
 const _combinedCache = new Map(); // agencyId → { js, etag, builtAt }
 let _allThemesCache = null; // { data, etag, builtAt }
+// Keep the subaccount fallback icons sourced from main.css, while returning
+// only the SVG variables and sidebar rules needed for these menu entries.
+const SUBACCOUNT_SIDEBAR_SVG_ICON_MAP = {
+  sb_launchpad: "lunchpad",
+  sb_dashboard: "dashboard",
+  sb_conversations: "conversations",
+  sb_calendars: "calendars",
+  sb_opportunities: "opportunities",
+  sb_contacts: "contact",
+  sb_payments: "payments",
+  sb_reporting: "reporting",
+  "sb_email-marketing": "marketing",
+  sb_automation: "automation",
+  sb_sites: "site",
+  "sb_app-media": "media-storage",
+  sb_memberships: "memberships",
+  sb_reputation: "reputation",
+};
+
+function buildSubaccountSidebarSvgCSS(mainCss) {
+  const cssVars = [];
+  const menuRules = [];
+
+  const readCssValue = (name) => {
+    const escapedName = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const match = mainCss.match(new RegExp(`(?:^|\\n)\\s*${escapedName}\\s*:\\s*([^;]+);`));
+    return match?.[1]?.trim() || "";
+  };
+
+  for (const [menuId, iconName] of Object.entries(SUBACCOUNT_SIDEBAR_SVG_ICON_MAP)) {
+    const states = ["", "-hover", "-active"];
+    const values = states.map((state) =>
+      readCssValue(`--sidebar-menu-icon-${iconName}${state}`)
+    );
+    const baseValue = values[0];
+    if (!baseValue || !baseValue.startsWith("url(")) continue;
+
+    const variableNames = states.map((state) => `--tb-default-sidebar-icon-${iconName}${state}`);
+    values.forEach((value, index) => {
+      cssVars.push(`${variableNames[index]}: ${value || baseValue};`);
+    });
+
+    const selector = `#sidebar-v2 a#${menuId}.tb-default-sidebar-svg-icon`;
+    menuRules.push(`${selector}::after, ${selector}:hover::after, ${selector}:is(.active, .exact-active)::after {
+  content: "" !important;
+  display: flex !important;
+  background-repeat: no-repeat !important;
+  background-position: center center !important;
+  background-size: 20px 20px !important;
+}`);
+    menuRules.push(`${selector}::after { background-image: var(${variableNames[0]}) !important; }`);
+    menuRules.push(`${selector}:hover::after { background-image: var(${variableNames[1]}) !important; }`);
+    menuRules.push(`${selector}:is(.active, .exact-active)::after { background-image: var(${variableNames[2]}) !important; }`);
+  }
+
+  if (!cssVars.length) return "";
+  return `\n/* Subaccount SVG fallbacks sourced from main.css */\n:root {\n${cssVars.join("\n")}\n}\n${menuRules.join("\n")}\n`;
+}
 const ALL_THEMES_TTL = 5 * 60 * 1000; // 5 minutes
 async function readFileCached(filePath) {
   if (_fileCache.has(filePath)) return _fileCache.get(filePath);
@@ -681,7 +739,7 @@ router.get("/merged-css", async (req, res) => {
     }
 
     // ── 2. ETag check — if theme hasn't changed, skip all work ────────────────
-    const etag = `"${agencyId}-${theme.updatedAt?.getTime?.() || Date.now()}"`;
+    const etag = `"${agencyId}-${theme.updatedAt?.getTime?.() || Date.now()}-sidebar-svg-v1"`;
     res.setHeader("ETag", etag);
     res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
 
@@ -712,13 +770,15 @@ router.get("/merged-css", async (req, res) => {
 
     const loginCssFile = themeCssFiles[selectedTheme];
 
-    const [settings, styleCss, logincss] = await Promise.all([
+    const [settings, styleCss, logincss, mainCss] = await Promise.all([
       AgencySettings.findOne({ agencyId }),
       readFileCached(path.join(__dirname, "../public/style.css")),
       loginCssFile
         ? readFileCached(path.join(__dirname, "../public", loginCssFile))
         : Promise.resolve(""),
+      readFileCached(path.join(__dirname, "../public/main.css")),
     ]);
+    const subaccountSidebarSvgCSS = buildSubaccountSidebarSvgCSS(mainCss);
 
     // ── 5. Build loader CSS ───────────────────────────────────────────────────
     const companyLogoUrl = themeData["--loader-company-url"];
@@ -747,7 +807,7 @@ router.get("/merged-css", async (req, res) => {
       .join("\n");
 
     // ── 7. Assemble final CSS ─────────────────────────────────────────────────
-    const finalCss = `:root {\n${dynamicVariables}\n}\n${loaderCSS}\n${logincss}\n${styleCss}`;
+    const finalCss = `:root {\n${dynamicVariables}\n}\n${loaderCSS}\n${logincss}\n${styleCss}\n${subaccountSidebarSvgCSS}`;
 
     // ── 8. Store in memory cache ──────────────────────────────────────────────
     _resultCache.set(agencyId, { css: finalCss, etag, builtAt: Date.now() });

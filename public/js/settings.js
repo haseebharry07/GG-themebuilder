@@ -5804,6 +5804,12 @@ html, body {
         const menuCustomizations = themeData["--menuCustomizations"]
             ? JSON.parse(themeData["--menuCustomizations"])
             : {};
+        const subaccountDefaultIconMenuIds = [
+            "sb_launchpad", "sb_dashboard", "sb_conversations", "sb_calendars",
+            "sb_opportunities", "sb_contacts", "sb_payments", "sb_reporting",
+            "sb_email-marketing", "sb_automation", "sb_sites", "sb_app-media",
+            "sb_memberships", "sb_reputation"
+        ];
 
         // Load Font Awesome if missing
         if (!document.querySelector('link[href*="font-awesome"]')) {
@@ -5910,6 +5916,21 @@ html, body {
                     el.style.display = "";
                 });
             });
+        });
+
+        // Use the SVGs sourced from main.css only for subaccount menus with no
+        // Theme Builder icon override. The matching rules are included by
+        // /merged-css and are scoped to this class, so custom icons keep priority.
+        const isSubaccount = typeof getCurrentLocationId === "function" && !!getCurrentLocationId();
+        subaccountDefaultIconMenuIds.forEach(menuId => {
+            const menuEl = document.getElementById(menuId);
+            if (!menuEl) return;
+            const savedIcon = menuCustomizations[menuId]?.icon;
+            const hasCustomIcon = typeof savedIcon === "string" && savedIcon.trim() !== "";
+            menuEl.classList.toggle(
+                "tb-default-sidebar-svg-icon",
+                isSubaccount && !hasCustomIcon
+            );
         });
     }
 
