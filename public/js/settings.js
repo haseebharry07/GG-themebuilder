@@ -102,16 +102,53 @@
         requestAnimationFrame(() => { window.__TB_REORDERING__ = false; });
     }
 
-    function resetAgencySidebarMenuOrder() {
+    async function resetAgencySidebarMenuOrder() {
         const sidebarNav = document.querySelector('.hl_nav-header nav[aria-label="header"]');
         if (!sidebarNav) return;
         const defaults = agencySidebarDefaults.get(sidebarNav)
             || Array.from(sidebarNav.querySelectorAll("a[meta]")).map(getAgencySidebarMenuKey);
         const saved = JSON.parse(localStorage.getItem("userTheme") || "{}");
+        const previousOrder = saved.themeData?.["--agencyMenuOrder"];
         saved.themeData ??= {};
         saved.themeData["--agencyMenuOrder"] = JSON.stringify([]);
         saveUserTheme(saved);
         updateAgencyaccountSidebarRuntime(defaults);
+
+        const decodeStorageValue = key => {
+            try {
+                const value = localStorage.getItem(key);
+                return value ? atob(value) : null;
+            } catch (error) {
+                return null;
+            }
+        };
+        const email = decodeStorageValue("g-em");
+        const dbData = {
+            rlNo: decodeStorageValue("rlno"),
+            email: email ? [email] : [],
+            agencyId: decodeStorageValue("agn"),
+            themeData: saved.themeData,
+            selectedTheme: localStorage.getItem("themebuilder_selectedTheme") || saved.selectedTheme,
+            bodyFont: saved.themeData["--body-font"] || "Arial, sans-serif",
+            updatedAt: new Date().toISOString(),
+            updatedBy: email || null
+        };
+
+        try {
+            const response = await fetch("https://themebuilder-two.vercel.app/api/theme", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(dbData)
+            });
+            if (!response.ok) throw new Error(`Theme save failed (${response.status})`);
+            location.reload();
+        } catch (error) {
+            saved.themeData["--agencyMenuOrder"] = previousOrder ?? JSON.stringify([]);
+            saveUserTheme(saved);
+            updateAgencyaccountSidebarRuntime(previousOrder ? JSON.parse(previousOrder) : defaults);
+            alert("The default order could not be saved. Please try again.");
+            console.error("[ThemeBuilder] failed to save default agency menu order", error);
+        }
     }
     window.resetAgencySidebarMenuOrder = resetAgencySidebarMenuOrder;
     window.updateAgencyaccountSidebarRuntime = updateAgencyaccountSidebarRuntime;
@@ -6332,6 +6369,22 @@ html, body {
 
                 listContainer.appendChild(row);
             });
+
+            if (storageKey === "--agencyMenuOrder") {
+                const defaultOrderButton = document.createElement("button");
+                defaultOrderButton.type = "button";
+                defaultOrderButton.textContent = "Restore Default Order";
+                defaultOrderButton.className = "tb-default-agency-order-button";
+                defaultOrderButton.style.cssText = "display:block;width:100%;margin:8px 0 12px;padding:10px 14px;border:0;border-radius:7px;background:#7c3aed;color:#fff;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.2);";
+                defaultOrderButton.addEventListener("click", event => {
+                    event.stopPropagation();
+                    showJCConfirm(
+                        "Restore the Agency sidebar to its default order? This will save the change to your account.",
+                        () => resetAgencySidebarMenuOrder()
+                    );
+                });
+                listContainer.appendChild(defaultOrderButton);
+            }
 
             wrapper.appendChild(listContainer);
             sectionHeading.addEventListener("click", () => {
