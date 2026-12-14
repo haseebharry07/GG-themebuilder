@@ -64,7 +64,9 @@
     const agencySidebarDefaults = new WeakMap();
     function getAgencySidebarMenuKey(el) {
         if (!el) return "";
-        if (el.id === "sb_agency-accounts" && /app marketplace/i.test(el.querySelector("img[alt]")?.alt || "")) {
+        const href = el.getAttribute("href") || "";
+        const iconAlt = el.querySelector("img[alt]")?.alt || "";
+        if (el.id === "sb_agency-accounts" && (/app marketplace/i.test(iconAlt) || /\/integration\/?(?:$|[?#])/i.test(href))) {
             return "sb_agency-accounts--app-marketplace";
         }
         return el.id || el.getAttribute("meta") || "";
@@ -5977,17 +5979,23 @@ html, body {
                     // duplicates like sb_agency-accounts (Sub-Accounts vs App Marketplace)
                     const imgAlt = el.querySelector('img[alt]')?.getAttribute('alt')
                         ?.replace(/\s*icon$/i, '').trim();
+                    const isAppMarketplace = el.id === "sb_agency-accounts" && (
+                        /app marketplace/i.test(imgAlt || "") ||
+                        /\/integration\/?(?:$|[?#])/i.test(el.getAttribute("href") || "")
+                    );
 
                     const span = el.querySelector('span:not([class*="icon"]):not([class*="dot"])');
                     const spanText = span?.textContent?.trim();
 
-                    const label = imgAlt || spanText
+                    const label = isAppMarketplace ? "App Marketplace" : imgAlt || spanText
                         || el.id.replace(/^sb_agency-/, '').replace(/-/g, ' ')
                                .replace(/\b\w/g, c => c.toUpperCase());
 
                     // Handle duplicate IDs — give second occurrence a unique key
                     let uniqueId = el.id;
-                    if (seen[el.id]) {
+                    if (isAppMarketplace) {
+                        uniqueId = "sb_agency-accounts--app-marketplace";
+                    } else if (seen[el.id]) {
                         uniqueId = el.id + "--" + label.toLowerCase().replace(/\s+/g, '-');
                     }
                     seen[el.id] = true;
@@ -6099,18 +6107,6 @@ html, body {
             arrow.innerHTML = `<i class="fa-solid fa-angle-down tb-toggle-icon" style="color:white;margin-right:6px;font-size:16px; border-radius: 4px; border: 2px solid #ffffff; padding: 0px 2px 0px 2px;"></i>`;
             arrow.style.marginLeft = "8px";
             sectionHeading.appendChild(arrow);
-            if (storageKey === "--agencyMenuOrder") {
-                const defaultOrderButton = document.createElement("button");
-                defaultOrderButton.type = "button";
-                defaultOrderButton.textContent = "Default Order";
-                defaultOrderButton.title = "Restore the sidebar's original order";
-                defaultOrderButton.style.cssText = "margin-left:auto;padding:5px 9px;border:1px solid #fff;border-radius:5px;background:transparent;color:#fff;font-size:12px;cursor:pointer;";
-                defaultOrderButton.addEventListener("click", event => {
-                    event.stopPropagation();
-                    resetAgencySidebarMenuOrder();
-                });
-                sectionHeading.appendChild(defaultOrderButton);
-            }
             wrapper.appendChild(sectionHeading);
 
             const listContainer = document.createElement("div");
