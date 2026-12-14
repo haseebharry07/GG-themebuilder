@@ -61,41 +61,57 @@
     }
     window.applySubaccountMenuOrderCSS = applySubaccountMenuOrderCSS;
 
+    const agencySidebarDefaults = new WeakMap();
+    function getAgencySidebarMenuKey(el) {
+        if (!el) return "";
+        if (el.id === "sb_agency-accounts" && /app marketplace/i.test(el.querySelector("img[alt]")?.alt || "")) {
+            return "sb_agency-accounts--app-marketplace";
+        }
+        return el.id || el.getAttribute("meta") || "";
+    }
+
     function updateAgencyaccountSidebarRuntime(newOrder) {
-        if (window.__TB_REORDERING__) return;
-        window.__TB_REORDERING__ = true;
+        const sidebarNav = document.querySelector('.hl_nav-header nav[aria-label="header"]');
+        if (!sidebarNav) return;
+
+        const menuEls = Array.from(sidebarNav.querySelectorAll("a[meta]"));
+        if (!agencySidebarDefaults.has(sidebarNav)) {
+            agencySidebarDefaults.set(sidebarNav, menuEls.map(getAgencySidebarMenuKey));
+        }
 
         const old = document.getElementById("tb-agency-menu-order-css");
         if (old) old.remove();
 
-        const metaOrder = newOrder.map(id => id.replace(/^sb_/, ""));
-        let css = "";
-        metaOrder.forEach((metaKey, index) => {
-            css += `a[meta="${metaKey}"] { order: ${index} !important; }\n`;
+        const byKey = new Map(menuEls.map(el => [getAgencySidebarMenuKey(el), el]));
+        const orderedKeys = [];
+        (Array.isArray(newOrder) ? newOrder : []).forEach(key => {
+            if (byKey.has(key) && !orderedKeys.includes(key)) orderedKeys.push(key);
+        });
+        menuEls.forEach(el => {
+            const key = getAgencySidebarMenuKey(el);
+            if (!orderedKeys.includes(key)) orderedKeys.push(key);
         });
 
-        const tryInject = setInterval(() => {
-            const sidebarNav = document.querySelector('.hl_nav-header nav[aria-label="header"]');
-            if (!sidebarNav) return;
-            clearInterval(tryInject);
-
-            let endIndex = metaOrder.length;
-            sidebarNav.querySelectorAll("[meta]").forEach(el => {
-                const metaKey = el.getAttribute("meta");
-                if (!metaOrder.includes(metaKey)) {
-                    css += `a[meta="${metaKey}"] { order: ${endIndex++} !important; }\n`;
-                }
-            });
-
-            const style = document.createElement("style");
-            style.id = "tb-agency-menu-order-css";
-            style.textContent = css;
-            document.head.appendChild(style);
-
-            requestAnimationFrame(() => { window.__TB_REORDERING__ = false; });
-        }, 50);
-        setTimeout(() => clearInterval(tryInject), 10000);
+        window.__TB_REORDERING__ = true;
+        orderedKeys.forEach((key, index) => {
+            const el = byKey.get(key);
+            if (el) el.style.setProperty("order", String(index), "important");
+        });
+        requestAnimationFrame(() => { window.__TB_REORDERING__ = false; });
     }
+
+    function resetAgencySidebarMenuOrder() {
+        const sidebarNav = document.querySelector('.hl_nav-header nav[aria-label="header"]');
+        if (!sidebarNav) return;
+        const defaults = agencySidebarDefaults.get(sidebarNav)
+            || Array.from(sidebarNav.querySelectorAll("a[meta]")).map(getAgencySidebarMenuKey);
+        const saved = JSON.parse(localStorage.getItem("userTheme") || "{}");
+        saved.themeData ??= {};
+        saved.themeData["--agencyMenuOrder"] = JSON.stringify([]);
+        saveUserTheme(saved);
+        updateAgencyaccountSidebarRuntime(defaults);
+    }
+    window.resetAgencySidebarMenuOrder = resetAgencySidebarMenuOrder;
     window.updateAgencyaccountSidebarRuntime = updateAgencyaccountSidebarRuntime;
 
 
@@ -6083,6 +6099,18 @@ html, body {
             arrow.innerHTML = `<i class="fa-solid fa-angle-down tb-toggle-icon" style="color:white;margin-right:6px;font-size:16px; border-radius: 4px; border: 2px solid #ffffff; padding: 0px 2px 0px 2px;"></i>`;
             arrow.style.marginLeft = "8px";
             sectionHeading.appendChild(arrow);
+            if (storageKey === "--agencyMenuOrder") {
+                const defaultOrderButton = document.createElement("button");
+                defaultOrderButton.type = "button";
+                defaultOrderButton.textContent = "Default Order";
+                defaultOrderButton.title = "Restore the sidebar's original order";
+                defaultOrderButton.style.cssText = "margin-left:auto;padding:5px 9px;border:1px solid #fff;border-radius:5px;background:transparent;color:#fff;font-size:12px;cursor:pointer;";
+                defaultOrderButton.addEventListener("click", event => {
+                    event.stopPropagation();
+                    resetAgencySidebarMenuOrder();
+                });
+                sectionHeading.appendChild(defaultOrderButton);
+            }
             wrapper.appendChild(sectionHeading);
 
             const listContainer = document.createElement("div");
@@ -6397,85 +6425,6 @@ html, body {
         applyMenuCustomizations();
 
         
-
-        (function applySavedAgencyOrderOnLoad() {
-            // Only run on agency level (not inside /location/)
-            if (location.pathname.includes("/location/")) return;
-
-            const saved = JSON.parse(localStorage.getItem("userTheme") || "{}");
-            const order = saved.themeData?.["--agencyMenuOrder"]
-                ? JSON.parse(saved.themeData["--agencyMenuOrder"])
-                : [];
-
-            if (!order.length) return;
-
-            // Wait for the nav to exist, then apply
-            const apply = () => {
-                const sidebarNav = document.querySelector('.hl_nav-header nav[aria-label="header"]');
-                if (!sidebarNav) return false;
-
-                const metaOrder = order.map(id => id.replace(/^sb_/, ""));
-
-                metaOrder.forEach(metaKey => {
-                    const el = sidebarNav.querySelector(`[meta="${metaKey}"]`);
-                    if (el) sidebarNav.appendChild(el);
-                });
-
-                // ✅ New menus GHL added go to the end
-                sidebarNav.querySelectorAll('[meta]').forEach(el => {
-                    const metaVal = el.getAttribute('meta');
-                    if (!metaOrder.includes(metaVal)) sidebarNav.appendChild(el);
-                });
-
-                return true;
-            };
-
-            // Try immediately, then retry until sidebar is ready
-            if (!apply()) {
-                const retryInterval = setInterval(() => {
-                    if (apply()) clearInterval(retryInterval);
-                }, 100);
-                // Stop retrying after 10 seconds
-                setTimeout(() => clearInterval(retryInterval), 10000);
-            }
-        })();
-                
-        // ✅ Restore order if sidebar exists
-        const saved = JSON.parse(localStorage.getItem("userTheme") || "{}");
-
-        const isSubAccountb = location.pathname.includes("/location/");
-
-        if (!isSubAccountb && saved.themeData?.["--agencyMenuOrder"]) {
-            const order = JSON.parse(saved.themeData["--agencyMenuOrder"]);
-            reorderMenu(order, "#agencySidebar");
-        }
-
-        function reorderMenu(order, containerSelector) {
-                let container = document.querySelector(containerSelector);
-                if (!container) {
-                    for (let i = 0; i < order.length; i++) {
-                        const id = order[i];
-                        const el = document.getElementById(id);
-                        if (el && el.parentElement) {
-                            container = el.parentElement;
-                            break;
-                        }
-                    }
-                }
-                if (!container) {
-                    container = document.querySelector(".hl_nav-header nav") || document.querySelector(".hl_nav-header");
-                }
-                if (!container) return;
-                window.__TB_REORDERING__ = true;
-                order.forEach(id => {
-                    const el = document.getElementById(id);
-                    if (!el) return;
-                    if (el.parentElement !== container) {
-                        container.appendChild(el);
-                    }
-                });
-                requestAnimationFrame(() => { window.__TB_REORDERING__ = false; });
-            }
 
     }
 
