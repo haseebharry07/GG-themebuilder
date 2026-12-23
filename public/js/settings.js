@@ -4880,6 +4880,15 @@ html, body {
                 headerRow.appendChild(th);
             });
 
+            const actionsTh = document.createElement("th");
+            actionsTh.textContent = "Actions";
+            actionsTh.style.border = "1px solid #ddd";
+            actionsTh.style.padding = "4px";
+            actionsTh.style.background = "#f2f2f2";
+            actionsTh.style.textAlign = "center";
+            actionsTh.style.fontSize = "10px";
+            headerRow.appendChild(actionsTh);
+
             thead.appendChild(headerRow);
             table.appendChild(thead);
 
@@ -5044,6 +5053,34 @@ html, body {
                     markChanged();
                 });
                 idCell.appendChild(updateBtn);
+
+                const deleteBtn = document.createElement("button");
+                deleteBtn.textContent = "Delete";
+                deleteBtn.title = "Delete this subaccount configuration";
+                deleteBtn.style.fontSize = "10px";
+                deleteBtn.style.padding = "4px 8px";
+                deleteBtn.style.border = "1px solid #dc3545";
+                deleteBtn.style.borderRadius = "3px";
+                deleteBtn.style.background = "#dc3545";
+                deleteBtn.style.color = "#fff";
+                deleteBtn.style.cursor = "pointer";
+                deleteBtn.addEventListener("click", () => {
+                    if (!window.confirm(`Delete the subaccount settings for ${locationId}?`)) return;
+
+                    const saved = JSON.parse(localStorage.getItem("userTheme") || "{}");
+                    saved.themeData = saved.themeData || {};
+                    const locked = saved.themeData["--lockedMenus"] ? JSON.parse(saved.themeData["--lockedMenus"]) : {};
+                    const hidden = saved.themeData["--hiddenMenus"] ? JSON.parse(saved.themeData["--hiddenMenus"]) : {};
+                    delete locked[locationId];
+                    delete hidden[locationId];
+                    saved.themeData["--lockedMenus"] = JSON.stringify(locked);
+                    saved.themeData["--hiddenMenus"] = JSON.stringify(hidden);
+                    saveUserTheme(saved);
+                    applyLockedMenus();
+                    applyHiddenMenus();
+                    markChanged();
+                    loadAllToggles(content, agencyMenus, sidebarMenus);
+                });
                 idCell.appendChild(tickIcon);
 
                 row.appendChild(idCell);
@@ -5193,6 +5230,13 @@ html, body {
 
                     row.appendChild(cell);
                 });
+
+                const actionsCell = document.createElement("td");
+                actionsCell.style.border = "1px solid #ddd";
+                actionsCell.style.padding = "4px";
+                actionsCell.style.textAlign = "center";
+                actionsCell.appendChild(deleteBtn);
+                row.appendChild(actionsCell);
 
                 tbody.appendChild(row);
             }
