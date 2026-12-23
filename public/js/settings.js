@@ -4880,15 +4880,6 @@ html, body {
                 headerRow.appendChild(th);
             });
 
-            const actionsTh = document.createElement("th");
-            actionsTh.textContent = "Actions";
-            actionsTh.style.border = "1px solid #ddd";
-            actionsTh.style.padding = "4px";
-            actionsTh.style.background = "#f2f2f2";
-            actionsTh.style.textAlign = "center";
-            actionsTh.style.fontSize = "10px";
-            headerRow.appendChild(actionsTh);
-
             thead.appendChild(headerRow);
             table.appendChild(thead);
 
@@ -5081,6 +5072,8 @@ html, body {
                     markChanged();
                     loadAllToggles(content, agencyMenus, sidebarMenus);
                 });
+                deleteBtn.style.marginRight = "4px";
+                idCell.appendChild(deleteBtn);
                 idCell.appendChild(tickIcon);
 
                 row.appendChild(idCell);
@@ -5230,13 +5223,6 @@ html, body {
 
                     row.appendChild(cell);
                 });
-
-                const actionsCell = document.createElement("td");
-                actionsCell.style.border = "1px solid #ddd";
-                actionsCell.style.padding = "4px";
-                actionsCell.style.textAlign = "center";
-                actionsCell.appendChild(deleteBtn);
-                row.appendChild(actionsCell);
 
                 tbody.appendChild(row);
             }
