@@ -5056,21 +5056,59 @@ html, body {
                 deleteBtn.style.color = "#fff";
                 deleteBtn.style.cursor = "pointer";
                 deleteBtn.addEventListener("click", () => {
-                    if (!window.confirm(`Delete the subaccount settings for ${locationId}?`)) return;
+                    const confirmOverlay = document.createElement("div");
+                    confirmOverlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:100000;padding:16px;";
 
-                    const saved = JSON.parse(localStorage.getItem("userTheme") || "{}");
-                    saved.themeData = saved.themeData || {};
-                    const locked = saved.themeData["--lockedMenus"] ? JSON.parse(saved.themeData["--lockedMenus"]) : {};
-                    const hidden = saved.themeData["--hiddenMenus"] ? JSON.parse(saved.themeData["--hiddenMenus"]) : {};
-                    delete locked[locationId];
-                    delete hidden[locationId];
-                    saved.themeData["--lockedMenus"] = JSON.stringify(locked);
-                    saved.themeData["--hiddenMenus"] = JSON.stringify(hidden);
-                    saveUserTheme(saved);
-                    applyLockedMenus();
-                    applyHiddenMenus();
-                    markChanged();
-                    loadAllToggles(content, agencyMenus, sidebarMenus);
+                    const confirmModal = document.createElement("div");
+                    confirmModal.style.cssText = "background:#fff;border-radius:8px;padding:20px;width:100%;max-width:380px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-family:inherit;";
+                    confirmModal.addEventListener("click", event => event.stopPropagation());
+
+                    const confirmTitle = document.createElement("h3");
+                    confirmTitle.textContent = "Delete Subaccount Settings?";
+                    confirmTitle.style.cssText = "margin:0 0 10px;font-size:17px;color:#333;";
+
+                    const confirmMessage = document.createElement("p");
+                    confirmMessage.textContent = `Are you sure you want to delete the lock and hide settings for ${locationId}?`;
+                    confirmMessage.style.cssText = "margin:0 0 20px;color:#555;line-height:1.5;font-size:14px;";
+
+                    const confirmActions = document.createElement("div");
+                    confirmActions.style.cssText = "display:flex;justify-content:flex-end;gap:8px;";
+
+                    const cancelBtn = document.createElement("button");
+                    cancelBtn.type = "button";
+                    cancelBtn.textContent = "Cancel";
+                    cancelBtn.style.cssText = "padding:8px 14px;border:1px solid #ccc;border-radius:4px;background:#fff;color:#333;cursor:pointer;";
+                    cancelBtn.addEventListener("click", () => confirmOverlay.remove());
+
+                    const confirmDeleteBtn = document.createElement("button");
+                    confirmDeleteBtn.type = "button";
+                    confirmDeleteBtn.textContent = "Delete";
+                    confirmDeleteBtn.style.cssText = "padding:8px 14px;border:1px solid #dc3545;border-radius:4px;background:#dc3545;color:#fff;cursor:pointer;";
+                    confirmDeleteBtn.addEventListener("click", () => {
+                        const saved = JSON.parse(localStorage.getItem("userTheme") || "{}");
+                        saved.themeData = saved.themeData || {};
+                        const locked = saved.themeData["--lockedMenus"] ? JSON.parse(saved.themeData["--lockedMenus"]) : {};
+                        const hidden = saved.themeData["--hiddenMenus"] ? JSON.parse(saved.themeData["--hiddenMenus"]) : {};
+                        delete locked[locationId];
+                        delete hidden[locationId];
+                        saved.themeData["--lockedMenus"] = JSON.stringify(locked);
+                        saved.themeData["--hiddenMenus"] = JSON.stringify(hidden);
+                        saveUserTheme(saved);
+                        confirmOverlay.remove();
+                        applyLockedMenus();
+                        applyHiddenMenus();
+                        markChanged();
+                        loadAllToggles(content, agencyMenus, sidebarMenus);
+                    });
+
+                    confirmActions.appendChild(cancelBtn);
+                    confirmActions.appendChild(confirmDeleteBtn);
+                    confirmModal.appendChild(confirmTitle);
+                    confirmModal.appendChild(confirmMessage);
+                    confirmModal.appendChild(confirmActions);
+                    confirmOverlay.appendChild(confirmModal);
+                    confirmOverlay.addEventListener("click", () => confirmOverlay.remove());
+                    document.body.appendChild(confirmOverlay);
                 });
                 deleteBtn.style.marginRight = "4px";
                 idCell.appendChild(deleteBtn);
@@ -6162,6 +6200,81 @@ html, body {
         const savedTheme = JSON.parse(localStorage.getItem("userTheme") || "{}");
         const themeData = savedTheme.themeData || {};
 
+        async function resetSubaccountMenuDefaults(menuIds) {
+            const saved = JSON.parse(localStorage.getItem("userTheme") || "{}");
+            const previousOrder = saved.themeData?.["--subMenuOrder"];
+            const previousCustomizations = saved.themeData?.["--menuCustomizations"];
+            const previousSidebarTitles = localStorage.getItem("--themebuilder_sidebarTitles");
+            saved.themeData ??= {};
+            saved.themeData["--subMenuOrder"] = JSON.stringify([]);
+
+            let customizations = {};
+            try {
+                customizations = previousCustomizations ? JSON.parse(previousCustomizations) : {};
+            } catch (error) {
+                customizations = {};
+            }
+            menuIds.forEach(menuId => delete customizations[menuId]);
+            saved.themeData["--menuCustomizations"] = JSON.stringify(customizations);
+            saveUserTheme(saved);
+
+            try {
+                const sidebarTitles = JSON.parse(localStorage.getItem("--themebuilder_sidebarTitles") || "{}");
+                menuIds.forEach(menuId => {
+                    const metaKey = menuId.replace(/^sb_/, "");
+                    delete sidebarTitles[`--${metaKey}-new-name`];
+                });
+                localStorage.setItem("--themebuilder_sidebarTitles", JSON.stringify(sidebarTitles));
+            } catch (error) {
+                localStorage.removeItem("--themebuilder_sidebarTitles");
+            }
+
+            const decodeStorageValue = key => {
+                try {
+                    const value = localStorage.getItem(key);
+                    return value ? atob(value) : null;
+                } catch (error) {
+                    return null;
+                }
+            };
+            const email = decodeStorageValue("g-em");
+            const dbData = {
+                rlNo: decodeStorageValue("rlno"),
+                email: email ? [email] : [],
+                agencyId: decodeStorageValue("agn"),
+                themeData: saved.themeData,
+                selectedTheme: localStorage.getItem("themebuilder_selectedTheme") || saved.selectedTheme,
+                bodyFont: saved.themeData["--body-font"] || "Arial, sans-serif",
+                updatedAt: new Date().toISOString(),
+                updatedBy: email || null
+            };
+
+            try {
+                const response = await fetch("https://themebuilder-two.vercel.app/api/theme", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(dbData)
+                });
+                if (!response.ok) throw new Error(`Theme save failed (${response.status})`);
+                location.reload();
+            } catch (error) {
+                saved.themeData["--subMenuOrder"] = previousOrder ?? JSON.stringify([]);
+                if (previousCustomizations === undefined) {
+                    delete saved.themeData["--menuCustomizations"];
+                } else {
+                    saved.themeData["--menuCustomizations"] = previousCustomizations;
+                }
+                saveUserTheme(saved);
+                if (previousSidebarTitles === null) {
+                    localStorage.removeItem("--themebuilder_sidebarTitles");
+                } else {
+                    localStorage.setItem("--themebuilder_sidebarTitles", previousSidebarTitles);
+                }
+                alert("The subaccount menu defaults could not be saved. Please try again.");
+                console.error("[ThemeBuilder] failed to restore subaccount menu defaults", error);
+            }
+        }
+
         // ---------------- Helper to build each section ----------------
         const buildSection = (menus, sectionTitle, storageKey, sidebarParentSelector) => {
             const sectionHeading = document.createElement("h4");
@@ -6412,6 +6525,20 @@ html, body {
                     showJCConfirm(
                         "Restore the Agency sidebar to its default order? This will save the change to your account.",
                         () => resetAgencySidebarMenuOrder()
+                    );
+                });
+                listContainer.appendChild(defaultOrderButton);
+            } else if (storageKey === "--subMenuOrder") {
+                const defaultOrderButton = document.createElement("button");
+                defaultOrderButton.type = "button";
+                defaultOrderButton.textContent = "Restore Default Order";
+                defaultOrderButton.className = "tb-default-subaccount-order-button";
+                defaultOrderButton.style.cssText = "display:block;width:100%;margin:8px 0 12px;padding:10px 14px;border:0;border-radius:7px;background:#7c3aed;color:#fff;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.2);";
+                defaultOrderButton.addEventListener("click", event => {
+                    event.stopPropagation();
+                    showJCConfirm(
+                        "Restore the Sub-Account sidebar order, titles, and icons to their defaults? This will save the change to your account.",
+                        () => resetSubaccountMenuDefaults(DEFAULT_SUBACCOUNT_MENUS.map(menu => menu.id))
                     );
                 });
                 listContainer.appendChild(defaultOrderButton);
