@@ -3603,8 +3603,9 @@ html, body {
                 label.style.flex = "1";
 
                 const toggle = document.createElement("input");
+                toggle.className = "tb-cursor-radiobutton";
                 toggle.type = "radio";
-                toggle.name = "custom-pointer-toggle";
+                toggle.name = "custom-cursor-toggle";
 
                 const pointerCSS = pointer.isDefault ? "pointer" : `url("${pointer.url}") 0 0, pointer`;
                 toggle.checked = savedPointer === pointerCSS;
